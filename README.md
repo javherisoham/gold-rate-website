@@ -1,2 +1,44 @@
 # gold-rate-website
-Tracks daily gold and silver rates from India's top jewellery brands by city, with price history and a market-rate baseline.
+
+Tracks daily gold, silver and platinum rates from India's jewellery brands, with price
+history and the IBJA market rate as a baseline.
+
+## How it works
+
+Twice a day, at about 10:37 AM and 4:07 PM India time, GitHub runs the collector. It reads
+each brand's website, checks that the numbers make sense, and saves any rate that changed
+into the `data` folder. To run it yourself, open the **Actions** tab, choose **Collect
+rates**, then **Run workflow**.
+
+If a website is down or its layout changes, the other brands are still saved and the run is
+marked as failed.
+
+## The data
+
+- `data/rates/<source>.csv`: one row each time a rate changed. If a day has no row, the
+  last rate before it still applied.
+- `data/status.json`: when each source was last read successfully, and any error.
+- `data/sources.json`: names, links and notes to show beside the rates.
+
+| Column | Meaning |
+| --- | --- |
+| `rate_date` | The day the rate is for |
+| `city` | City or state, or `all` when a brand has one rate for India |
+| `metal`, `purity` | For example `gold` and `22K`, or `silver` and `999` |
+| `inr_per_gram` | Always rupees per gram, whatever unit the source uses |
+| `session` | `am` or `pm` for IBJA, empty for brands |
+| `published_at` | The update time the source showed, if any |
+| `origin` | `live`, or `history` when taken from a source's table of past rates |
+| `collected_at` | When we read it |
+
+## Running it on a computer
+
+```
+pip install -r requirements-dev.txt
+python -m collector --dry-run    # read the sites, save nothing
+python -m collector              # read and save
+python -m pytest                 # run the tests
+```
+
+To add a brand, write a reader in `collector/sources/` that returns a list of `Rate`, and
+add it to the list in `collector/sources/__init__.py`.

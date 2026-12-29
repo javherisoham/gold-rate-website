@@ -1,0 +1,39 @@
+name: Collect rates
+
+on:
+  schedule:
+    # GitHub uses UTC. These are 10:37 AM and 4:07 PM in India.
+    # Runs can start late, and busy times on the hour are worst, so avoid :00.
+    - cron: "7 5 * * *"
+    - cron: "37 10 * * *"
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Collect
+        id: collect
+        run: python -m collector
+      - name: Save the rates
+        if: always() && steps.collect.outcome != 'skipped'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "Rates for $(TZ=Asia/Kolkata date '+%d %b %Y, %I:%M %p') IST"
+          git pull --rebase
+          git push
