@@ -50,6 +50,9 @@ cd site/dist && python -m http.server # then open http://localhost:8000
 cd site && node --test                # run its tests
 ```
 
+Cloudflare runs that build and updates the live site after every change to `main`, including
+each new set of rates. `wrangler.jsonc` holds its settings.
+
 - `site/config.json`: the site's name, tagline and web address. Setting `url` also adds
   the sitemap that search engines use.
 - `site/src/lib.js`: how premiums, usual levels and patterns are worked out.
