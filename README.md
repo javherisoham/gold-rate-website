@@ -13,8 +13,8 @@ rates**, then **Run workflow**.
 If a website is down or its layout changes, the other brands are still saved and the run is
 marked as failed.
 
-Tanishq's site turns away automated visits. Claude reads its page once a day and starts the
-same workflow with the figures.
+Tanishq's and Manubhai's sites turn away GitHub's servers. Claude reads their pages once a
+day and starts the same workflow with the figures.
 
 ## The data
 

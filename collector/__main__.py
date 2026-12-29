@@ -9,7 +9,7 @@ from pathlib import Path
 from .checks import check
 from .http import Client
 from .models import IST, SourceError
-from .sources import SOURCES, tanishq
+from .sources import SOURCES, TYPED, tanishq
 from .store import Store
 
 
@@ -53,10 +53,15 @@ def main():
     parser.add_argument("sources", nargs="*", help=f"any of: {', '.join(SOURCES)}")
     parser.add_argument("--dry-run", action="store_true", help="read and check, save nothing")
     parser.add_argument("--data", default="data")
-    parser.add_argument("--tanishq", metavar="FIGURES", help='only save these, as "2026-12-29=11705 ..."')
+    for name in TYPED:
+        parser.add_argument(f"--{name}", metavar="FIGURES", help="only save these figures")
     args = parser.parse_args()
-    if args.tanishq:
-        typed = {"tanishq": lambda client, now: tanishq.parse(args.tanishq, now)}
+    typed = {
+        name: lambda client, now, parse=parse, text=getattr(args, name): parse(text, now)
+        for name, parse in TYPED.items()
+        if getattr(args, name)
+    }
+    if typed:
         sys.exit(1 if run(typed, args.data, None, datetime.now(IST), args.dry_run, typed) else 0)
     names = args.sources or list(SOURCES)
     unknown = set(names) - set(SOURCES)

@@ -76,7 +76,7 @@ def test_ibja_morning_before_the_pm_rate():
 
 
 @pytest.mark.parametrize("parse", [
-    jos_alukkas.parse, png_jewellers.parse, kalyan.parse, ranka.parse, manubhai.parse,
+    jos_alukkas.parse, png_jewellers.parse, kalyan.parse, ranka.parse,
     *(lambda html, m=m: m.parse(html, NOW) for m in (ibja, grt, khazana, thangamayil, bhima)),
 ])
 def test_a_changed_page_is_an_error_not_a_guess(parse):
@@ -100,7 +100,7 @@ GOLD = "gold"
      {"24K": 12715, "22K": 11655, "18K": 9135, "silver": 153}),
     ("ranka", lambda: ranka.parse(page("ranka")),
      {"24K": 12980, "22K": 11890, "18K": 9735, "14K": 7593, "silver": 153, "platinum": 5800}),
-    ("manubhai", lambda: manubhai.parse(page("manubhai")), {"22K": 11538.05, "18K": 9467.7}),
+    ("manubhai", lambda: manubhai.parse("2026-12-29 22K=11538.05 18K=9467.70", NOW), {"22K": 11538.05, "18K": 9467.7}),
     ("abharan", lambda: abharan.parse(
         {"data": {"gold22": 11655, "gold24": 12714, "gold14": 7416, "gold18": 9536, "silver": 154}}, NOW),
      {"24K": 12714, "22K": 11655, "18K": 9536, "14K": 7416, "silver": 154}),
@@ -152,3 +152,9 @@ def test_tanishq_typed_figures(tmp_path):
 def test_tanishq_rejects_bad_figures(bad):
     with pytest.raises(SourceError):
         tanishq.parse(bad, NOW)
+
+
+@pytest.mark.parametrize("bad", ["22K=11538", "2026-12-01 22K=11538.05 18K=9467.70"])
+def test_manubhai_rejects_bad_figures(bad):
+    with pytest.raises(SourceError):
+        manubhai.parse(bad, NOW)

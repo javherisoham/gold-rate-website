@@ -1,26 +1,21 @@
-"""Manubhai Jewellers, Mumbai: 22K and 18K gold."""
+"""Manubhai Jewellers, Mumbai: 22K and 18K gold, typed in from its rate page.
 
-from datetime import datetime
+The site shows GitHub's servers a bot check, so this is not in the scheduled run. Claude
+reads https://manubhai.in/gold-rate/ once a day and starts the "Collect rates" workflow
+with the figures, such as "2026-12-29 22K=11538.05 18K=9467.70".
+"""
 
-from bs4 import BeautifulSoup
+import re
+from datetime import date, timedelta
 
-from ..models import Rate
-from ._text import metal_and_purity, need, number
-
-URL = "https://manubhai.in/gold-rate/"
-
-
-def parse(html):
-    page = BeautifulSoup(html, "html.parser")
-    title = page.title.get_text(strip=True)[:80] if page.title else "no title"
-    box = need(page.select_one(".gold-rate-box"), f"the rates box (page title: {title!r})")
-    day = datetime.strptime(box.find("p").get_text(strip=True), "%B %d, %Y").date()
-    rates = []
-    for li in box.select("ul.gold-rate-holder li"):
-        label, price = li("span")
-        rates.append(Rate(day, "Mumbai", *metal_and_purity(label.get_text()), number(price.get_text())))
-    return rates
+from ..models import Rate, SourceError
 
 
-def collect(client, now):
-    return parse(client.get(URL).text)
+def parse(text, now):
+    m = re.fullmatch(r"(\d{4}-\d\d-\d\d) 22K=(\d{4,5}(?:\.\d+)?) 18K=(\d{4,5}(?:\.\d+)?)", text.strip())
+    if not m:
+        raise SourceError("expected figures such as 2026-12-29 22K=11538.05 18K=9467.70")
+    day = date.fromisoformat(m[1])
+    if not now.date() - timedelta(days=3) <= day <= now.date():
+        raise SourceError(f"{day} is not recent")
+    return [Rate(day, "Mumbai", "gold", k, float(p)) for k, p in (("22K", m[2]), ("18K", m[3]))]

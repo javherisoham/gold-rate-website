@@ -11,6 +11,9 @@ on:
       tanishq:
         description: Leave empty. Claude fills this in for Tanishq's daily rate.
         required: false
+      manubhai:
+        description: Leave empty. Claude fills this in for Manubhai's daily rate.
+        required: false
 
 permissions:
   contents: write
@@ -32,12 +35,9 @@ jobs:
         id: collect
         env:
           TANISHQ: ${{ inputs.tanishq }}
+          MANUBHAI: ${{ inputs.manubhai }}
         run: |
-          if [ -n "$TANISHQ" ]; then
-            python -m collector --tanishq "$TANISHQ"
-          else
-            python -m collector
-          fi
+          python -m collector --tanishq "$TANISHQ" --manubhai "$MANUBHAI"
       - name: Save the rates
         if: always() && steps.collect.outcome != 'skipped'
         run: |
