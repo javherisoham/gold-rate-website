@@ -1,0 +1,26 @@
+{
+  "ibja": {
+    "name": "IBJA market benchmark",
+    "url": "https://ibjarates.com/",
+    "coverage": "India",
+    "note": "National benchmark before GST and making charges. AM and PM rates on working days."
+  },
+  "jos_alukkas": {
+    "name": "Jos Alukkas",
+    "url": "https://www.josalukkasonline.com/gold-rate-today/india",
+    "coverage": "India",
+    "note": "The site shows the same rate for every state and city."
+  },
+  "png_jewellers": {
+    "name": "PNG Jewellers",
+    "url": "https://www.pngjewellers.com/",
+    "coverage": "India",
+    "note": "Applies to online purchases only. Platinum and silver purity is not stated."
+  },
+  "tanishq": {
+    "name": "Tanishq",
+    "url": "https://www.tanishq.co.in/gold-rate.html",
+    "coverage": "India",
+    "note": "22K history from 29 Nov to 29 Dec 2026. Not collected automatically yet."
+  }
+}

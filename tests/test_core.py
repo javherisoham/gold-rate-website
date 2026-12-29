@@ -68,3 +68,9 @@ def test_one_broken_source_does_not_stop_the_others(tmp_path):
     assert (tmp_path / "rates" / "good.csv").exists()
     assert not (tmp_path / "rates" / "bad.csv").exists()
     assert "layout changed" in (tmp_path / "status.json").read_text()
+
+
+def test_live_reading_wins_over_history_for_the_same_day(tmp_path):
+    s = Store(tmp_path / "x.csv")
+    s.add([rate(12000, origin="history"), rate(12000, published_at="10:07")], "t1")
+    assert s.latest(rate(1).key).published_at == "10:07"

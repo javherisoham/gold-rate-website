@@ -38,7 +38,7 @@ class Store:
     def add(self, rates, collected_at):
         """Add rates that differ from the one already in force. Returns how many."""
         added = 0
-        for r in sorted(rates, key=lambda r: (r.rate_date, r.origin != "history")):
+        for r in sorted(rates, key=lambda r: (r.rate_date, r.origin == "history")):
             last = self.latest(r.key, on_or_before=r.rate_date)
             if last and last.inr_per_gram == r.inr_per_gram:
                 continue
