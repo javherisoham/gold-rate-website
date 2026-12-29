@@ -89,6 +89,7 @@ td small,th small{display:block}
 .chart text{font-size:14px;fill:var(--quiet);font-variant-numeric:tabular-nums}.chart .end{fill:var(--ink)}
 .grid{stroke:var(--rule)}.zero{stroke:var(--quiet);stroke-width:1.5}.cross{stroke:var(--quiet)}
 .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke:var(--c)}.pt{fill:var(--c);stroke:var(--bg);stroke-width:2}
+.ln.est{stroke-dasharray:1 5;stroke-width:2.5}.est{--c:var(--quiet)}.line.est{border-top-style:dotted}
 .ln.mk{stroke-dasharray:6 4;stroke-width:1.5;stroke-linecap:butt}
 .s0{--c:var(--s0)}.s1{--c:var(--s1)}.s2{--c:var(--s2)}.s3{--c:var(--s3)}.s4{--c:var(--s4)}.s5{--c:var(--s5)}.mk{--c:var(--quiet)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin:0 0 8px}

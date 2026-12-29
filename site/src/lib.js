@@ -35,11 +35,11 @@ export function parseCsv(text) {
 }
 
 /** Turn the collector's files into one small object that the browser can also load. */
-export function buildModel(csvBySource, sources, status = {}) {
+export function buildModel(csvBySource, sources, status = {}, world = null) {
   const model = { brands: {}, market: { series: {}, sessions: { am: [], pm: [] } }, latest: 0 };
   for (const [id, text] of Object.entries(csvBySource)) {
     const rows = parseCsv(text);
-    if (!rows.length || (NOT_BRANDS.has(id) && id !== MARKET)) continue;
+    if (!rows.length || ((NOT_BRANDS.has(id) || sources[id]?.kind === 'benchmark') && id !== MARKET)) continue;
     rows.sort((a, b) => a.rate_date.localeCompare(b.rate_date) || a.collected_at.localeCompare(b.collected_at));
     const series = {};
     for (const r of rows) {
@@ -60,12 +60,38 @@ export function buildModel(csvBySource, sources, status = {}) {
       }
       Object.assign(model.market, { name: info.name, url: info.url, series, covered, read });
     } else {
-      model.brands[id] = { id, slug: slug(id), name: info.name, url: info.url, note: info.note ?? '', label: info.label ?? '', series, covered, read, published };
+      model.brands[id] = { id, slug: slug(id), name: info.name, url: info.url, note: info.note ?? '', label: info.label ?? '', coverage: info.coverage ?? '', series, covered, read, published };
       model.latest = Math.max(model.latest, covered);
     }
   }
+  if (world) model.world = worldPlusDuty(world.csv, world.duty);
   return model;
 }
+
+/**
+ * World price plus the import duty of the day: a rough stand-in for the Indian market before
+ * IBJA's record starts. It misses IBJA by about ₹50 a gram on a typical day, too much for
+ * daily premiums, so it is only ever drawn as its own labelled line.
+ */
+export function worldPlusDuty(text, duty) {
+  const steps = duty.map((d) => [toDay(d.from), d.percent]).sort((a, b) => a[0] - b[0]);
+  const out = {};
+  for (const r of parseCsv(text)) {
+    const day = toDay(r.rate_date), step = lastAt(steps, day);
+    if (r.purity === '999' && step) (out[r.metal] ??= []).push([day, Math.round(Number(r.inr_per_gram) * (100 + step[1])) / 100]);
+  }
+  for (const list of Object.values(out)) list.sort((a, b) => a[0] - b[0]);
+  return out;
+}
+
+/** The estimate for one purity, for days before the market record starts. */
+export function worldBefore(model, metal, purity, from) {
+  const list = model.world?.[metal], first = marketStart(model, metal);
+  if (!list || (metal === 'gold' && !(purity in FINENESS))) return [];
+  const f = FINENESS[purity] ?? (Number(purity) || 999), share = f === 999 ? 1 : f / 1000;
+  return list.filter(([d]) => d >= from && d < first).map(([d, v]) => [d, v * share]);
+}
+const marketStart = (model, metal) => Math.min(...Object.entries(model.market.series).filter(([k]) => k.split('|')[1] === metal).map(([, s]) => s[0][0]));
 
 /** Last [day, value] on or before a day. */
 export function lastAt(list, day) {
@@ -87,6 +113,9 @@ export function pick(brand, metal, karat, city) {
   const options = Object.keys(brand.series).map((k) => k.split('|'))
     .filter(([, m, p]) => m === metal && (metal !== 'gold' || p === karat));
   if (!options.length) return { status: 'unpublished' };
+  // Where a brand lists several purities, compare like with like: 999, then unstated, then the finest.
+  const order = (p) => (p === '999' ? 1e4 : p === 'unstated' ? 5e3 : Number(p) || 0);
+  if (metal !== 'gold') options.sort((a, b) => order(b[2]) - order(a[2]));
   let hit = options.find(([c]) => c === 'all');
   if (!hit && city) {
     const names = [city.capital, city.state, ...(city.also ?? [])].map(slug);

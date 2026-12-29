@@ -1,6 +1,6 @@
 // Writes the whole website into site/dist. No packages needed: node site/build.js
 //   --preview   also needs one argument, a folder: writes a single-page copy for reviewing
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as L from './src/lib.js';
@@ -11,7 +11,9 @@ const read = (...p) => readFileSync(join(...p), 'utf8');
 const config = JSON.parse(read(here, 'config.json'));
 const sources = JSON.parse(read(data, 'sources.json'));
 const csv = Object.fromEntries(readdirSync(join(data, 'rates')).filter((f) => f.endsWith('.csv')).sort().map((f) => [f.slice(0, -4), read(data, 'rates', f)]));
-const model = L.buildModel(csv, sources, JSON.parse(read(data, 'status.json')));
+const world = existsSync(join(data, 'benchmarks', 'world.csv')) && existsSync(join(data, 'import_duty.json'))
+  ? { csv: read(data, 'benchmarks', 'world.csv'), duty: JSON.parse(read(data, 'import_duty.json')) } : null;
+const model = L.buildModel(csv, sources, JSON.parse(read(data, 'status.json')), world);
 if (!Object.keys(model.brands).length || !model.market.url) throw new Error('No brand or market rates found in data/');
 const history = L.historyCsv(csv, sources), rows = history.split('\n').length - 2;
 

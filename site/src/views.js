@@ -71,7 +71,7 @@ function boardTable(model, ctx, state, data, day) {
     const bar = p ? `<div class="bar" aria-hidden="true"><i style="left:${x(Math.min(0, p.inr))}%;width:${(Math.abs(p.inr) / span * 100).toFixed(1)}%"></i>${
       r.usual ? `<b style="left:${x(r.usual.inr)}%"></b>` : ''}</div>` : '';
     return `<tr><th scope="row">${brandLink(ctx, r.brand)}${r.rate === lowest && data.rows.length > 1 ? '<em class="tag">Lowest</em>' : ''}
-      ${r.brand.label ? `<small>${e(r.brand.label)}</small>` : ''}${r.picked.place ? `<small>${e(r.picked.place)}</small>` : ''}${metal !== 'gold' && r.picked.purity === 'unstated' ? '<small>Purity not stated</small>' : ''}</th>
+      ${r.brand.label ? `<small>${e(r.brand.label)}</small>` : ''}${r.picked.place ? `<small>${e(r.picked.place)}</small>` : ''}${!r.picked.place && r.brand.coverage && r.brand.coverage !== 'India' ? `<small>${e(r.brand.coverage)}</small>` : ''}${metal === 'gold' ? '' : `<small>${r.picked.purity === 'unstated' ? 'Purity not stated' : `${e(r.picked.purity)} purity`}</small>`}</th>
       <td class="rate">${inr(r.rate * times, r.rate < 1000)}<small>${move(r.change == null ? null : r.change * times, metal)}</small></td>
       <td class="prem">${p ? `${bar}<span><strong>${signed(p.inr * times, metal)}</strong> <span class="quiet">${pct(p.pct)}</span></span><small>${times === 1 ? usualText(r, metal) : usualText({ premium: { inr: p.inr * times }, usual: r.usual && { inr: r.usual.inr * times } }, metal)}</small>` : '<span class="quiet">No market rate to compare</span>'}</td></tr>`;
   }).join('');
@@ -111,6 +111,7 @@ function premiumChart(model, entries, state, from) {
   };
 }
 function rateChart(model, entries, state, from) {
+  const began = Math.min(...entries.map((x) => x.brand.series[x.picked.key][0][0]));
   const purity = entries[0]?.picked.purity ?? state.karat;
   const days = [];
   for (let d = Math.max(from, model.market.sessions.pm[0] ?? 0); d <= model.latest; d++) {
@@ -124,7 +125,8 @@ function rateChart(model, entries, state, from) {
       const points = [];
       for (let d = start; d <= brand.covered; d++) points.push([d, L.lastAt(list, d)[1]]);
       return { name: brand.name, slot, points };
-    }), { name: 'IBJA market rate', market: true, points: days }],
+    }), { name: 'IBJA market rate', market: true, points: days },
+    { name: 'World price plus import duty (estimate)', estimate: true, points: L.worldBefore(model, state.metal, purity, Math.max(from, began)) }].filter((s) => s.points.length || s.market),
   };
 }
 
@@ -135,7 +137,9 @@ export function home(model, state, ctx) {
   const m = data.market;
   const prev = m && L.marketBefore(model, state.metal, state.metal === 'gold' ? state.karat : '999', m.day - 1);
   const times = Number(state.unit) || 1;
-  const byPlace = Object.values(model.brands).some((b) => Object.keys(b.series).some((k) => !k.startsWith('all|')));
+  const all = Object.values(model.brands), places = all.filter((b) => Object.keys(b.series).some((k) => !k.startsWith('all|')));
+  const cityHint = places.length ? `${all.length - places.length} of ${all.length} brands post one rate for every city, so choosing a city only affects ${join(places.map((b) => b.name))}.`
+    : 'Every brand tracked so far posts one rate everywhere, so the city doesn’t change these numbers yet.';
   const entries = data.rows.filter((r) => r.premium)
     .map((r) => ({ brand: r.brand, picked: r.picked, n: L.premiumDays(model, r.brand, r.picked, state.metal).length }))
     .filter((x) => x.n > 1).sort((a, b) => b.n - a.n).slice(0, 4).map((x, slot) => ({ ...x, slot }));
@@ -154,7 +158,7 @@ export function home(model, state, ctx) {
   <p class="date" id="as-of" data-day="${day}">${L.weekdayName(day)}, ${L.longDate(day)}</p>
   <h1>${e(headline(data, state, true))}</h1>
   <form class="controls" onsubmit="return false">${cityPick(state)}${metalPick(state)}${karatPick(state)}${radios('unit', state.unit, [['1', '1 g'], ['8', '8 g'], ['10', '10 g']], 'Weight')}</form>
-  ${byPlace ? '' : '<p class="hint" id="city-hint">Every brand tracked so far posts one rate for the whole of India, so the city doesn’t change these numbers yet.</p>'}
+  <p class="hint" id="city-hint">${e(cityHint)}</p>
 </div></section>
 <section class="band lift"><div class="wrap">
   <div class="sheet">
@@ -255,10 +259,10 @@ export function brand(model, state, ctx) {
   const now = L.board({ ...model, brands: { [b.id]: b } }, { metal, karat, city, day: b.covered }).rows[0];
   const from = rangeFrom(model, s), h = L.habits(model, b, picked, metal, from, b.covered);
   const prem = h.prem.map(([d, r, m]) => ({ d, r, m, inr: r - m, pct: (r / m - 1) * 100 }));
+  const list = b.series[picked.key];
   const entries = [{ brand: b, picked, slot: 0 }];
   const best = prem.length && prem.reduce((a, x) => (x.inr < a.inr ? x : a)), worst = prem.length && prem.reduce((a, x) => (x.inr > a.inr ? x : a));
   const rows = [];
-  const list = b.series[picked.key];
   for (let d = b.covered; d > b.covered - 60 && d >= list[0][0]; d--) {
     const rate = L.lastAt(list, d)[1], before = L.rateAt(b, picked.key, d - 1), m = L.marketOn(model, metal, picked.purity, d);
     rows.push(`<tr><th scope="row">${dayLink(ctx, d)}</th><td>${inr(rate)}</td><td>${move(before == null ? null : rate - before, metal)}</td><td>${m ? inr(m.value) : '<span class="quiet">no rate</span>'}</td><td>${m ? `${signed(rate - m.value, metal)} <span class="quiet">${pct((rate / m.value - 1) * 100)}</span>` : ''}</td></tr>`);
@@ -281,6 +285,7 @@ export function brand(model, state, ctx) {
   </dl>
   <form class="controls" onsubmit="return false">${radios('range', s.range, Object.entries(RANGES).map(([k, [t]]) => [k, t]), 'Period')}${prem.length > 1 ? radios('show', s.show, [['inr', '₹'], ['pct', '%']], 'Premium in') : ''}</form>
   <h2>Its rate against the market</h2>${chart('rate', `${b.name} rate and IBJA market rate`)}
+  ${L.worldBefore(model, metal, picked.purity, Math.max(from, list[0][0])).length ? '<p class="quiet note">Our IBJA record is shorter than this brand’s, so the earlier dotted line is an estimate: the world price plus import duty. It isn’t exact enough to work out a premium.</p>' : ''}
   ${prem.length > 1 ? `<h2>Its premium over the market</h2>${chart('premium', `${b.name} premium over the market`)}` : `<p class="lede">The premium chart appears once there are two days to compare. ${e(b.name)} was first recorded for ${e(what(metal, karat))} on ${L.longDate(list[0][0])}.</p>`}
 </div></section>
 <section class="band tint"><div class="wrap"><h2>Day by day</h2><div class="scroll"><table class="plain wide"><caption>${e(what(metal, karat))}, ₹ per gram, last ${rows.length} days</caption><thead><tr><th scope="col">Day</th><th scope="col">Rate</th><th scope="col">Change</th><th scope="col">Market</th><th scope="col">Premium</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div></section>
@@ -402,6 +407,7 @@ export function about(model, state, ctx) {
       <p>Jewellers usually set their rate in the morning. If the market moves later that day, the premium changes even though the brand did nothing. That is why each brand is also shown against its own usual level.</p>
       <p>IBJA publishes nothing on weekends and holidays. On those days we show the last working day’s rate with its date, and leave the day out of every chart and average.</p>
       <p>For some past dates we hold only IBJA’s 999 and 916 gold rates. Its 750 and 585 rates are the 999 rate times that purity, so we work those out the same way.</p>
+      ${model.world ? '<p>For dates before our IBJA record starts, rate charts show the world price in rupees plus the import duty of the day. It’s an estimate, on its own dotted line, and it never goes into a premium or an average. On days with both, it was typically about ₹50 a gram away from IBJA for 22K gold.</p>' : ''}
       <h2>The brand rates</h2><p>Rates are read from each brand’s own website and never estimated. Older rates come from the past-rates tables those sites publish, and are marked “history” in the download. If a site can’t be read, its brand drops off the day’s board until it can.</p>
       <p>A rate stays in force until the brand changes it, so a day with no new rate shows the last one.</p>
       <h2 id="download">Download everything</h2><p>All ${rows.toLocaleString('en-IN')} recorded rates in one file that opens in Excel or Google Sheets. It’s free to use. Please credit the brand or IBJA as the source of each rate.</p>

@@ -37,7 +37,7 @@ export function draw(box, spec) {
   const M = { t: 12, r: wide ? 150 : 16, b: 28, l: 62 };
   const x = (d) => M.l + ((d - d0) / (d1 - d0)) * (W - M.l - M.r);
   const y = (v) => H - M.b - ((v - lo) / (hi - lo)) * (H - M.t - M.b);
-  const cls = (s) => (s.market ? 'mk' : `s${s.slot}`);
+  const cls = (s) => (s.market ? 'mk' : s.estimate ? 'est' : `s${s.slot}`);
 
   if (series.length > 1) {
     const legend = document.createElement('p');

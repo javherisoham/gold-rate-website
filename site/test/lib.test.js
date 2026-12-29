@@ -80,3 +80,15 @@ test('every page renders, with names escaped', () => {
     }
   }
 });
+
+test('silver compares 999 before other purities', () => {
+  const b = { series: { 'all|silver|925|': [[1, 1]], 'all|silver|unstated|': [[1, 1]], 'all|silver|999|': [[1, 1]] } };
+  assert.equal(L.pick(b, 'silver').purity, '999');
+});
+
+test('the world estimate adds the duty of the day, stops where IBJA starts, and stays out of premiums', () => {
+  const csv = HEAD + [row('2026-12-20', 'all', 'gold', '999', 1000), row('2026-12-21', 'all', 'gold', '999', 1000), row('2026-12-24', 'all', 'gold', '999', 1000)].join('\n');
+  const m = { ...model, world: L.worldPlusDuty(csv, [{ from: '2026-01-01', percent: 6 }, { from: '2026-12-21', percent: 15 }]) };
+  assert.deepEqual(L.worldBefore(m, 'gold', '24K', 0), [[D('2026-12-20'), 1060], [D('2026-12-21'), 1150]]);
+  assert.equal(L.marketOn(m, 'gold', '24K', D('2026-12-21')), null);
+});
