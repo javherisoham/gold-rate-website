@@ -9,7 +9,7 @@ from pathlib import Path
 from .checks import check
 from .http import Client
 from .models import IST, SourceError
-from .sources import SOURCES
+from .sources import SOURCES, tanishq
 from .store import Store
 
 
@@ -24,9 +24,13 @@ def run(names, data_dir, client, now, dry_run=False, sources=SOURCES):
         entry = status.setdefault(name, {"last_success": None})
         entry["last_attempt"] = stamp
         try:
-            store = Store(data_dir / "rates" / f"{name}.csv")
+            # The world price is not something anyone sells at, so it stays out of "rates".
+            folder = "benchmarks" if name == "world" else "rates"
+            store = Store(data_dir / folder / f"{name}.csv")
             rates = sources[name](client, now)
             check(rates, store, now.date())
+            if name == "tanishq":
+                tanishq.check_against_saved(rates, store)
             added = store.add(rates, stamp)
             if not dry_run:
                 store.save()
@@ -49,7 +53,11 @@ def main():
     parser.add_argument("sources", nargs="*", help=f"any of: {', '.join(SOURCES)}")
     parser.add_argument("--dry-run", action="store_true", help="read and check, save nothing")
     parser.add_argument("--data", default="data")
+    parser.add_argument("--tanishq", metavar="FIGURES", help='only save these, as "2026-12-29=11705 ..."')
     args = parser.parse_args()
+    if args.tanishq:
+        typed = {"tanishq": lambda client, now: tanishq.parse(args.tanishq, now)}
+        sys.exit(1 if run(typed, args.data, None, datetime.now(IST), args.dry_run, typed) else 0)
     names = args.sources or list(SOURCES)
     unknown = set(names) - set(SOURCES)
     if unknown:

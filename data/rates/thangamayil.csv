@@ -1,0 +1,16 @@
+rate_date,city,metal,purity,inr_per_gram,session,published_at,origin,collected_at
+2026-12-22,all,gold,22K,11540,,,history,2026-12-29T21:48:44+05:30
+2026-12-22,all,platinum,unstated,5403,,,history,2026-12-29T21:48:44+05:30
+2026-12-22,all,silver,unstated,160,,,history,2026-12-29T21:48:44+05:30
+2026-12-23,all,gold,22K,11560,,,history,2026-12-29T21:48:44+05:30
+2026-12-23,all,platinum,unstated,5335,,,history,2026-12-29T21:48:44+05:30
+2026-12-24,all,gold,22K,11640,,,history,2026-12-29T21:48:44+05:30
+2026-12-24,all,platinum,unstated,5417,,,history,2026-12-29T21:48:44+05:30
+2026-12-25,all,gold,22K,11665,,,history,2026-12-29T21:48:44+05:30
+2026-12-25,all,silver,unstated,165,,,history,2026-12-29T21:48:44+05:30
+2026-12-28,all,gold,22K,11545,,,history,2026-12-29T21:48:44+05:30
+2026-12-28,all,silver,unstated,160,,,history,2026-12-29T21:48:44+05:30
+2026-12-29,all,gold,18K,9536,,2026-12-29T09:51:00+05:30,live,2026-12-29T21:48:44+05:30
+2026-12-29,all,gold,22K,11655,,2026-12-29T09:51:00+05:30,live,2026-12-29T21:48:44+05:30
+2026-12-29,all,gold,24K,12715,,2026-12-29T09:51:00+05:30,live,2026-12-29T21:48:44+05:30
+2026-12-29,all,silver,unstated,165,,2026-12-29T09:51:00+05:30,live,2026-12-29T21:48:44+05:30

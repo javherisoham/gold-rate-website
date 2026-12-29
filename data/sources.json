@@ -1,26 +1,103 @@
 {
+  "abharan": {
+    "kind": "brand",
+    "name": "Abharan Jewellers",
+    "url": "https://abharan.com/gold-rate-today",
+    "coverage": "Coastal Karnataka and Goa",
+    "note": "The site shows no update time, so the rate is dated to the day it was read."
+  },
+  "bhima": {
+    "kind": "brand",
+    "name": "Bhima",
+    "url": "https://www.bhimagold.com/gold-rates",
+    "coverage": "India",
+    "note": "Applies to online purchases only. The site shows no update time, so the rate is dated to the day it was read.",
+    "label": "Online purchases only"
+  },
+  "grt": {
+    "kind": "brand",
+    "name": "GRT Jewellers",
+    "url": "https://www.grtjewels.com/",
+    "coverage": "India",
+    "note": "The site shows no update time, so the rate is dated to the day it was read."
+  },
   "ibja": {
+    "kind": "benchmark",
     "name": "IBJA market benchmark",
     "url": "https://ibjarates.com/",
     "coverage": "India",
     "note": "National benchmark before GST and making charges. AM and PM rates on working days."
   },
   "jos_alukkas": {
+    "kind": "brand",
     "name": "Jos Alukkas",
     "url": "https://www.josalukkasonline.com/gold-rate-today/india",
     "coverage": "India",
     "note": "The site shows the same rate for every state and city."
   },
+  "kalyan": {
+    "kind": "brand",
+    "name": "Kalyan Jewellers",
+    "url": "https://store.kalyanjewellers.net/gold-rate/india/en",
+    "coverage": "India",
+    "note": "The nine pages checked, India and eight large cities, showed the same rate."
+  },
+  "khazana": {
+    "kind": "brand",
+    "name": "Khazana Jewellery",
+    "url": "https://www.khazanajewellery.com/",
+    "coverage": "India",
+    "note": "The site shows no update time, so the rate is dated to the day it was read."
+  },
+  "malabar": {
+    "kind": "brand",
+    "name": "Malabar Gold & Diamonds",
+    "url": "https://www.malabargoldanddiamonds.com/in/pan-india/en/live-gold-rate.html",
+    "coverage": "India",
+    "note": "Advertises one gold rate across India."
+  },
+  "manubhai": {
+    "kind": "brand",
+    "name": "Manubhai Jewellers",
+    "url": "https://manubhai.in/gold-rate/",
+    "coverage": "Mumbai",
+    "note": "22K and 18K gold only."
+  },
   "png_jewellers": {
+    "kind": "brand",
     "name": "PNG Jewellers",
     "url": "https://www.pngjewellers.com/",
     "coverage": "India",
-    "note": "Applies to online purchases only. Platinum and silver purity is not stated."
+    "note": "Applies to online purchases only. Platinum and silver purity is not stated.",
+    "label": "Online purchases only"
+  },
+  "ranka": {
+    "kind": "brand",
+    "name": "Ranka Jewellers",
+    "url": "https://rankajewellers.com/pages/metal-rates",
+    "coverage": "India",
+    "note": "Applies to online purchases only.",
+    "label": "Online purchases only"
   },
   "tanishq": {
+    "kind": "brand",
     "name": "Tanishq",
     "url": "https://www.tanishq.co.in/gold-rate.html",
     "coverage": "India",
-    "note": "22K history from 29 Nov to 29 Dec 2026. Not collected automatically yet."
+    "note": "22K only. Read once a day from its rate page."
+  },
+  "thangamayil": {
+    "kind": "brand",
+    "name": "Thangamayil",
+    "url": "https://www.thangamayil.com/scheme/index/rateshistory/",
+    "coverage": "India",
+    "note": "Silver and platinum purity is not stated."
+  },
+  "world": {
+    "kind": "benchmark",
+    "name": "World spot price in rupees",
+    "url": "https://github.com/fawazahmed0/exchange-api",
+    "coverage": "World",
+    "note": "Gold and silver before Indian import duty and GST. Daily since March 2024."
   }
 }
