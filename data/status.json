@@ -41,8 +41,8 @@
   },
   "manubhai": {
     "error": null,
-    "last_attempt": "2026-12-29T21:48:44+05:30",
-    "last_success": "2026-12-29T21:48:44+05:30"
+    "last_attempt": "2026-12-29T21:58:36+05:30",
+    "last_success": "2026-12-29T21:58:36+05:30"
   },
   "png_jewellers": {
     "error": null,
@@ -53,6 +53,11 @@
     "error": null,
     "last_attempt": "2026-12-29T21:48:44+05:30",
     "last_success": "2026-12-29T21:48:44+05:30"
+  },
+  "tanishq": {
+    "error": null,
+    "last_attempt": "2026-12-29T21:58:36+05:30",
+    "last_success": "2026-12-29T21:58:36+05:30"
   },
   "thangamayil": {
     "error": null,
