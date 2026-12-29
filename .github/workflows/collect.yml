@@ -7,6 +7,13 @@ on:
     - cron: "7 5 * * *"
     - cron: "37 10 * * *"
   workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+    inputs:
+      tanishq:
+        description: Leave empty. Claude fills this in for Tanishq's daily rate.
+        required: false
+      manubhai:
+        description: Leave empty. Claude fills this in for Manubhai's daily rate.
+        required: false
 
 permissions:
   contents: write
@@ -26,7 +33,11 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Collect
         id: collect
-        run: python -m collector
+        env:
+          TANISHQ: ${{ inputs.tanishq }}
+          MANUBHAI: ${{ inputs.manubhai }}
+        run: |
+          python -m collector --tanishq "$TANISHQ" --manubhai "$MANUBHAI"
       - name: Save the rates
         if: always() && steps.collect.outcome != 'skipped'
         run: |
