@@ -19,5 +19,3 @@ jobs:
       - run: python -m pytest -q
       - name: Read the real sites without saving
         run: python -m collector --dry-run
-      - name: Check whether Tanishq answers GitHub's servers
-        run: curl -s -o /dev/null -w '%{http_code}\n' -A 'Mozilla/5.0 (compatible; gold-rate-website/1.0)' https://www.tanishq.co.in/gold-rate.html
