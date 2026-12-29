@@ -69,6 +69,7 @@ export function draw(box, spec) {
       last = d;
     }
     make('path', { d: path, class: `ln ${cls(s)}` }, svg);
+    if (s.estimate) continue;
     const [d, v] = s.points.at(-1);
     make('circle', { cx: x(d), cy: y(v), r: 4.5, class: `pt ${cls(s)}` }, svg);
     ends.push({ s, x: x(d), y: y(v) });

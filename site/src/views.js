@@ -45,8 +45,7 @@ const move = (v, metal) => (v == null ? '<span class="quiet">no earlier rate</sp
 const marketName = (m, day) => (m ? `IBJA ${SESSION[m.session]} rate${m.day === day ? '' : `, ${L.shortDate(m.day)}`}` : '');
 
 function usualText(row, metal) {
-  if (!row.premium) return '';
-  if (!row.usual) return 'Too little history to know its usual premium';
+  if (!row.premium || !row.usual) return '';
   const diff = row.premium.inr - row.usual.inr;
   const near = Math.abs(diff) < Math.max(row.usual.inr * 0.1, metal === 'silver' ? 0.5 : 10);
   return near ? `About its usual ${gap(row.usual.inr, metal)}` : `${gap(Math.abs(diff), metal)} ${diff > 0 ? 'above' : 'below'} its usual ${gap(row.usual.inr, metal)}`;
@@ -164,7 +163,7 @@ export function home(model, state, ctx) {
   <div class="sheet">
     ${m ? `<div class="market"><p>Market rate for ${e(what(state.metal, state.karat))}<small>${marketName(m, day)}</small></p><p class="big">${inr(m.value * times, m.value < 1000)}<small>${move(prev && (m.value - prev.value) * times, state.metal)}${prev ? ` since ${L.shortDate(prev.day)}` : ''}</small></p></div>` : '<p class="empty">No recent market rate for this choice.</p>'}
     ${boardTable(model, ctx, state, data, day)}
-    <p class="key"><span class="k-bar"></span>today’s premium <span class="k-tick"></span>its usual premium, the middle value of the last ${L.USUAL_DAYS} days</p>
+    <p class="key"><span class="k-bar"></span>today’s premium <span class="k-tick"></span>its usual premium, the middle value of the last ${L.USUAL_DAYS} days${data.rows.some((r) => !r.usual) ? `. Brands without a mark have fewer than ${L.USUAL_MIN} market days on record` : ''}</p>
     ${missingNote(data, state, ctx)}
     <p class="quiet note">Making charges and GST are extra. ${state.metal === 'gold' ? '' : 'The market rate is for 999 purity. Brands that don’t state theirs may be selling a lower one, so treat these premiums as approximate. '}<a href="${ctx.link('/about/')}">How this works</a></p>
   </div>
@@ -351,6 +350,9 @@ export function compare(model, state, ctx) {
 /** Short facts worked out from the data each time the site is built. */
 export function findings(model, ctx) {
   const out = [], metal = 'gold', karat = '22K', to = model.latest;
+  const today = L.board(model, { metal, karat, city: null, day: to }).rows;
+  const same = today.map((r) => today.filter((x) => x.rate === r.rate)).sort((a, b) => b.length - a.length)[0] ?? [];
+  if (same.length > 2) out.push({ big: `${same.length} of ${today.length} brands`, text: `posted exactly the same 22K rate, ${inr(same[0].rate)} a gram, for ${dayLink(ctx, to)}: ${join(same.map((r) => brandLink(ctx, r.brand)))}.` });
   for (const p of L.lockstep(model, metal, karat)) {
     out.push(p.gap < 0.005
       ? { big: 'Identical', text: `${brandLink(ctx, p.lo)} and ${brandLink(ctx, p.hi)} posted the same 22K rate on all ${p.days} days we can compare, from ${L.shortDate(p.from)} to ${L.shortDate(p.to)}.` }
