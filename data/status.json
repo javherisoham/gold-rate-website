@@ -1,43 +1,43 @@
 {
   "abharan": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "bhima": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "grt": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "ibja": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "jos_alukkas": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "kalyan": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "khazana": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "malabar": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "manubhai": {
     "error": null,
@@ -46,13 +46,13 @@
   },
   "png_jewellers": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "ranka": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "tanishq": {
     "error": null,
@@ -61,12 +61,12 @@
   },
   "thangamayil": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   },
   "world": {
     "error": null,
-    "last_attempt": "2026-12-30T18:10:00+05:30",
-    "last_success": "2026-12-30T18:10:00+05:30"
+    "last_attempt": "2026-12-31T04:03:54+05:30",
+    "last_success": "2026-12-31T04:03:54+05:30"
   }
 }
