@@ -75,6 +75,15 @@ def test_ibja_morning_before_the_pm_rate():
     assert not any(session == "pm" for _, _, session in live)
 
 
+def test_ibja_before_the_morning_rate_keeps_the_past_days():
+    html = page("ibja")
+    start, end = html.index("<table"), html.index("</table>")
+    html = html[:start] + '<table id="TodayRatesTableDataNo">' + html[end:]
+    rates = ibja.parse(html, NOW)
+    assert not prices(rates)
+    assert prices(rates, date(2026, 12, 28), "history")["gold", "999", "am"] == 12472.8
+
+
 @pytest.mark.parametrize("parse", [
     jos_alukkas.parse, png_jewellers.parse, kalyan.parse, ranka.parse,
     *(lambda html, m=m: m.parse(html, NOW) for m in (ibja, grt, khazana, thangamayil, bhima)),
