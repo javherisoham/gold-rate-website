@@ -2,10 +2,12 @@ name: Collect rates
 
 on:
   schedule:
-    # GitHub uses UTC. These are 10:37 AM and 4:07 PM in India.
-    # Runs can start late, and busy times on the hour are worst, so avoid :00.
+    # GitHub uses UTC. These are 10:37 AM, 1:37, 4:07 and 7:07 PM in India.
+    # Runs often start hours late or not at all, so there are more than strictly needed.
     - cron: "7 5 * * *"
+    - cron: "7 8 * * *"
     - cron: "37 10 * * *"
+    - cron: "37 13 * * *"
   workflow_dispatch: # adds a "Run workflow" button on the Actions tab
     inputs:
       tanishq:

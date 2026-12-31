@@ -10,16 +10,18 @@ from datetime import datetime, timedelta
 from bs4 import BeautifulSoup
 
 from ..models import Rate
-from ._text import need, number
+from ._text import day_in_force, need, number
 
 URL = "https://store.kalyanjewellers.net/gold-rate/india/en"
 
 
-def parse(html):
+def parse(html, now):
     page = BeautifulSoup(html, "html.parser")
     title = need(page.find("h2", string=re.compile("Gold Rate in India for 24K")), "the rate table")
     d = need(re.search(r"(\d+)\w\w (\w+ \d{4})$", title.get_text(strip=True)), "the date")
     today = datetime.strptime(f"{d[1]} {d[2]}", "%d %B %Y").date()
+    # Overnight the page takes the new date while still showing the old rates.
+    today = min(today, day_in_force(now))
     rates = []
     for row in title.find_next("table").select("tbody tr"):
         karat, now, before = (c.get_text() for c in row("td"))
@@ -33,4 +35,4 @@ def parse(html):
 
 
 def collect(client, now):
-    return parse(client.get(URL).text)
+    return parse(client.get(URL).text, now)
