@@ -7,3 +7,7 @@ rate_date,city,metal,purity,inr_per_gram,session,published_at,origin,collected_a
 2026-12-30,all,gold,22K,11485,,,live,2026-12-30T13:09:25+05:30
 2026-12-30,all,gold,24K,12529,,,live,2026-12-30T13:09:25+05:30
 2026-12-30,all,silver,unstated,150,,,live,2026-12-30T13:09:25+05:30
+2026-12-31,all,gold,18K,9049,,,live,2026-12-31T13:09:45+05:30
+2026-12-31,all,gold,22K,11549,,,live,2026-12-31T13:09:45+05:30
+2026-12-31,all,gold,24K,12599,,,live,2026-12-31T13:09:45+05:30
+2026-12-31,all,silver,unstated,151,,,live,2026-12-31T13:09:45+05:30
