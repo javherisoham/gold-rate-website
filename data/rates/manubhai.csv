@@ -5,3 +5,5 @@ rate_date,city,metal,purity,inr_per_gram,session,published_at,origin,collected_a
 2026-12-30,Mumbai,gold,22K,11377.96,,,live,2026-12-30T11:13:28+05:30
 2026-12-31,Mumbai,gold,18K,9315,,,live,2026-12-31T13:09:23+05:30
 2026-12-31,Mumbai,gold,22K,11307.17,,,live,2026-12-31T13:09:23+05:30
+2027-01-01,Mumbai,gold,18K,9318.21,,,live,2027-01-01T13:09:03+05:30
+2027-01-01,Mumbai,gold,22K,11392.36,,,live,2027-01-01T13:09:03+05:30
