@@ -1,0 +1,7 @@
+{
+  // Tells Cloudflare how to build and serve the website.
+  "name": "gold-rate-website",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "node site/build.js" },
+  "assets": { "directory": "./site/dist", "not_found_handling": "404-page" }
+}

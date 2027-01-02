@@ -39,6 +39,29 @@ day and starts the same workflow with the figures.
 | `origin` | `live`, or `history` when taken from a source's table of past rates |
 | `collected_at` | When we read it |
 
+## The website
+
+`site/` turns the data into a plain website of ready-made pages. It needs Node 22 and no
+other packages.
+
+```
+node site/build.js                    # writes site/dist
+cd site/dist && python -m http.server # then open http://localhost:8000
+cd site && node --test                # run its tests
+```
+
+Cloudflare runs that build and updates the live site after every change to `main`, including
+each new set of rates. `wrangler.jsonc` holds its settings.
+
+- `site/config.json`: the site's name, tagline and web address. Setting `url` also adds
+  the sitemap that search engines use.
+- `site/src/lib.js`: how premiums, usual levels and patterns are worked out.
+- `site/src/views.js`: what each page says.
+
+New brands, metals and cities appear by themselves once they are in `data`. For a brand
+that prices by place, `city` must be a state or capital from `site/src/cities.js`. An
+optional `label` in `data/sources.json` shows a short warning beside a brand's rate.
+
 ## Running it on a computer
 
 ```

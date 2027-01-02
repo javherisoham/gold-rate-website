@@ -17,5 +17,9 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - name: Test and build the website
+        run: |
+          (cd site && node --test)
+          node site/build.js
       - name: Read the real sites without saving
         run: python -m collector --dry-run
