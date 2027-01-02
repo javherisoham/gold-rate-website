@@ -75,9 +75,18 @@ def test_ibja_morning_before_the_pm_rate():
     assert not any(session == "pm" for _, _, session in live)
 
 
+def test_ibja_before_the_morning_rate_keeps_the_past_days():
+    html = page("ibja")
+    start, end = html.index("<table"), html.index("</table>")
+    html = html[:start] + '<table id="TodayRatesTableDataNo">' + html[end:]
+    rates = ibja.parse(html, NOW)
+    assert not prices(rates)
+    assert prices(rates, date(2026, 12, 28), "history")["gold", "999", "am"] == 12472.8
+
+
 @pytest.mark.parametrize("parse", [
-    jos_alukkas.parse, png_jewellers.parse, kalyan.parse, ranka.parse,
-    *(lambda html, m=m: m.parse(html, NOW) for m in (ibja, grt, khazana, thangamayil, bhima)),
+    jos_alukkas.parse, png_jewellers.parse, ranka.parse,
+    *(lambda html, m=m: m.parse(html, NOW) for m in (ibja, kalyan, grt, khazana, thangamayil, bhima)),
 ])
 def test_a_changed_page_is_an_error_not_a_guess(parse):
     with pytest.raises(SourceError):
@@ -88,7 +97,7 @@ GOLD = "gold"
 
 
 @pytest.mark.parametrize("name, rates, expected", [
-    ("kalyan", lambda: kalyan.parse(page("kalyan")),
+    ("kalyan", lambda: kalyan.parse(page("kalyan"), NOW),
      {"24K": 12715, "22K": 11655, "18K": 9536, "14K": 7417}),
     ("grt", lambda: grt.parse(page("grt"), NOW),
      {"24K": 12724, "22K": 11655, "18K": 9543, "14K": 7422, "9K": 4771, "silver": 165, "platinum": 5417}),
@@ -113,7 +122,7 @@ def test_brand(name, rates, expected, tmp_path):
 
 
 def test_past_days():
-    kal = prices(kalyan.parse(page("kalyan")), date(2026, 12, 28), "history")
+    kal = prices(kalyan.parse(page("kalyan"), NOW), date(2026, 12, 28), "history")
     assert kal[GOLD, "22K", ""] == 11545
     past = prices(thangamayil.parse(page("thangamayil"), NOW), date(2026, 12, 22), "history")
     assert past[GOLD, "22K", ""] == 11540
@@ -158,3 +167,11 @@ def test_tanishq_rejects_bad_figures(bad):
 def test_manubhai_rejects_bad_figures(bad):
     with pytest.raises(SourceError):
         manubhai.parse(bad, NOW)
+
+
+def test_undated_rates_read_overnight_belong_to_the_day_before():
+    night = datetime(2026, 12, 30, 4, 0, tzinfo=IST)
+    assert {r.rate_date for r in khazana.parse(page("khazana"), night)} == {TODAY}
+    morning = datetime(2026, 12, 29, 4, 0, tzinfo=IST)
+    live = [r for r in kalyan.parse(page("kalyan"), morning) if r.origin == "live"]
+    assert {r.rate_date for r in live} == {date(2026, 12, 28)}

@@ -1,6 +1,7 @@
 """Small helpers shared by the readers."""
 
 import re
+from datetime import timedelta
 
 from ..models import SourceError
 
@@ -28,3 +29,8 @@ def need(found, what):
     if not found:
         raise SourceError(f"{what} is missing from the page")
     return found
+
+
+def day_in_force(now):
+    """The day an undated rate belongs to. Brands post new rates after 9 AM or so."""
+    return now.date() - timedelta(days=1) if now.hour < 9 else now.date()

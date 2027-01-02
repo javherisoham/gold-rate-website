@@ -83,9 +83,10 @@ def _current_day(current, past, chart, now):
 def parse(html, now):
     page = BeautifulSoup(html, "html.parser")
     current, past, chart = _current(page), _past_tables(page), _chart(page)
-    if not current:
+    waiting = page.find(id="TodayRatesTableDataNo")  # shown until the morning rate is out
+    if not current and not waiting:
         raise SourceError("the current rates are missing from the IBJA page")
-    day = _current_day(current, past, chart, now)
+    day = _current_day(current, past, chart, now) if current else None
     rates = []
     if day:
         chart = {k: v for k, v in chart.items() if k[0] != day}

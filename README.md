@@ -5,7 +5,8 @@ history, the IBJA market rate as a baseline, and the world price for the longer 
 
 ## How it works
 
-Twice a day, at about 10:37 AM and 4:07 PM India time, GitHub runs the collector. It reads
+Four times a day, GitHub runs the collector: at about 10:37 AM, 1:37 PM, 4:07 PM and 7:07 PM
+India time, though GitHub often starts late. It reads
 each brand's website, checks that the numbers make sense, and saves any rate that changed
 into the `data` folder. To run it yourself, open the **Actions** tab, choose **Collect
 rates**, then **Run workflow**.
